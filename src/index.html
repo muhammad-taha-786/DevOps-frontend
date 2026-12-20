@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DevOps Hackathon - Message Board</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+    h1 { margin-bottom: 4px; }
+    .muted { color: #666; font-size: 14px; }
+    form { display: flex; gap: 8px; margin: 16px 0; }
+    input { flex: 1; padding: 8px; }
+    button { padding: 8px 16px; }
+    li { padding: 6px 0; border-bottom: 1px solid #eee; }
+    #status { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>DevOps Hackathon</h1>
+  <p class="muted">Frontend (Nginx) &rarr; Backend (Node) &rarr; RDS (MySQL)</p>
+  <p>Backend: <span id="status">checking...</span></p>
+
+  <form id="form">
+    <input id="text" placeholder="Write a message" required>
+    <button type="submit">Send</button>
+  </form>
+  <ul id="list"></ul>
+
+  <script>
+    const API = '__API_URL__';
+
+    async function checkHealth() {
+      try {
+        const r = await fetch(API + '/health');
+        document.getElementById('status').textContent = r.ok ? 'OK' : 'ERROR ' + r.status;
+      } catch (e) {
+        document.getElementById('status').textContent = 'unreachable';
+      }
+    }
+
+    async function load() {
+      try {
+        const r = await fetch(API + '/api/messages');
+        const rows = await r.json();
+        document.getElementById('list').innerHTML =
+          rows.map(m => '<li>' + String(m.text).replace(/</g, '&lt;') + '</li>').join('');
+      } catch (e) {
+        document.getElementById('list').innerHTML = '<li>Could not load messages</li>';
+      }
+    }
+
+    document.getElementById('form').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const input = document.getElementById('text');
+      await fetch(API + '/api/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: input.value })
+      });
+      input.value = '';
+      load();
+    });
+
+    checkHealth();
+    load();
+  </script>
+</body>
+</html>
