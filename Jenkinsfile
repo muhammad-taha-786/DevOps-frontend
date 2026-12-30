@@ -9,7 +9,7 @@ pipeline {
   options { timestamps() }
 
   environment {
-    AWS_DEFAULT_REGION = 'ap-south-1'
+    AWS_DEFAULT_REGION = 'ap-southeast-2'
     NAME_PREFIX        = 'taha'      // student name used in Terraform (taha-dev-frontend)
     BACKEND_PORT       = '5000'
     SSH_USER           = 'ubuntu'
